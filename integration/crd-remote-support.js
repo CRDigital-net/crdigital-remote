@@ -88,6 +88,7 @@
       if (product && !this.hasAttribute("support-url")) supportUrl += "&produkt=" + encodeURIComponent(product);
       this._url = this.getAttribute("download-url") || DEFAULTS.downloadUrl;
       const isWin = /Windows/i.test(navigator.userAgent);
+      const isAndroid = /Android/i.test(navigator.userAgent);
 
       const root = this.attachShadow({ mode: "open" });
       root.innerHTML = `
@@ -116,7 +117,11 @@
               </ol>
               <p class="note"><b>Windows fragt nach?</b> Wählen Sie „Weitere Informationen“ und dann „Trotzdem ausführen“. Eine Installation ist nicht nötig. Download startet nicht? <a href="${esc(this._url)}" data-dl>Hier klicken</a>.</p>
               ` : `
-              <p class="note">Die Fernwartung gibt es derzeit für <b>Windows</b>. Bitte öffnen Sie diese Seite an dem Windows-PC, um den es geht, oder melden Sie die Störung über den Knopf unten.</p>
+              ${isAndroid ? `
+              <p class="note">Für <b>Android</b> gibt es eine eigene App mit kurzer Anleitung: <a href="https://cr-digital.net/support/fernwartung/android/" target="_blank" rel="noopener">Fernwartung am Android-Handy einrichten</a>.</p>
+              ` : `
+              <p class="note">Die Fernwartung gibt es für <b>Windows</b> und <b>Android</b>. Bitte öffnen Sie diese Seite an dem Gerät, um das es geht, oder melden Sie die Störung über den Knopf unten.</p>
+              `}
               `}
               <p class="note"><b>Noch nicht verabredet?</b> Melden Sie zuerst die Störung. Der Support ruft Sie für die Fernwartung zurück. Das Passwort bitte nie per E-Mail senden.</p>
               <p class="legal">Die Verbindung läuft verschlüsselt über den CRDigital-Server in Deutschland. <a href="${DEFAULTS.privacyUrl}" target="_blank" rel="noopener">Datenschutzhinweise</a> · <a href="mailto:${esc(email)}">${esc(email)}</a></p>

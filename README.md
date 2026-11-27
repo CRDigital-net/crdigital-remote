@@ -15,7 +15,7 @@ CRDigital Remote ist die Fernwartungslösung von [CRDigital](https://cr-digital.
 | Ordner | Inhalt |
 |---|---|
 | `server/` | Vermittlungs- und Relay-Server: `install.sh`, `docker-compose.yml`, `backup-key.sh` |
-| `.github/workflows/crd-build.yml` | Baut den Windows-Client (x64) als EXE und MSI |
+| `.github/workflows/crd-build.yml` | Baut den Windows-Client (EXE, MSI) und die Android-App (APK) |
 | `integration/` | Fernwartungs-Knopf für alle CRDigital-Anwendungen (eine Zeile HTML) |
 | `branding/` | Logo und Icons |
 | `docs/BETRIEB.md` | Betriebshandbuch: Inbetriebnahme, Alltag, neue Version, Störungen |

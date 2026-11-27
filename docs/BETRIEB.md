@@ -71,6 +71,39 @@ Geht der private Schlüssel verloren, müssen alle Clients neu gebaut und bei al
 
 `CRDigitalRemote-Support.exe` ist die Kundenfassung. Sie nimmt nur Verbindungen an und zeigt kein Feld zum Steuern anderer Rechner. Kunden können deinen Server damit nicht für eigene Fernzugriffe nutzen. Erkannt wird das am Dateinamen: Enthält er „Support“, startet das Programm als Kundenfassung.
 
+## Android-App
+
+Die App `CRDigitalRemote.apk` (arm64, Android 6 oder neuer) baut derselbe Workflow. Kunden laden sie von der Website, nicht aus dem Play Store. Anleitung für Kunden: cr-digital.net/support/fernwartung/android/
+
+### Signaturschlüssel (einmalig)
+
+Android installiert ein Update nur über eine ältere Version, wenn beide mit demselben Schlüssel signiert sind. Der Schlüssel wird einmal erzeugt und darf nie verloren gehen:
+
+```bash
+mkdir -p /root/crd-android-key && cd /root/crd-android-key && umask 077
+PW=$(openssl rand -hex 16)
+openssl req -x509 -newkey rsa:4096 -sha256 -days 10950 -nodes -keyout key.pem -out cert.pem -subj "/CN=CRDigital Remote/O=CRDigital/C=DE"
+openssl pkcs12 -export -inkey key.pem -in cert.pem -name crdigital -out crdigital-remote.p12 -passout pass:$PW
+rm key.pem && echo "$PW" > passwort.txt
+echo "ANDROID_ALIAS: crdigital"; echo "ANDROID_KEY_STORE_PASSWORD und ANDROID_KEY_PASSWORD: $PW"
+echo "ANDROID_SIGNING_KEY:"; base64 -w0 crdigital-remote.p12; echo
+```
+
+Die vier Werte als Secrets im GitHub-Repository anlegen. `crdigital-remote.p12` und `passwort.txt` getrennt sichern.
+
+### Bauen und freigeben
+
+*Actions → „CRDigital Remote bauen“ → Run workflow → Plattform `android`* (oder `alle`). Danach auf der Website-VM `./update-fernwartung.sh`.
+
+### Ablauf mit dem Kunden
+
+1. Kunde installiert die App und tippt auf *Bildschirm freigeben → Vermittlungsdienst starten → Gesamten Bildschirm*.
+2. Er nennt ID und Einmalpasswort. Ab jetzt siehst du den Bildschirm.
+3. Zum Bedienen schaltet er *Eingabesteuerung* ein. Ist der Schalter grau: *Einstellungen → Apps → CRDigital Remote → drei Punkte → Eingeschränkte Einstellungen zulassen*, dann erneut einschalten.
+4. Samsung: Blockiert die „Automatische Sperre“ die Installation, unter *Sicherheit und Datenschutz* vorübergehend ausschalten.
+
+Der Sperrbildschirm lässt sich aus der Ferne nicht bedienen, und die Freigabe muss der Kunde jedes Mal selbst starten.
+
 ## 3. Neue Version
 
 Bei Änderungen am Code oder für eine nummerierte Version:

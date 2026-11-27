@@ -2,6 +2,12 @@ name: CRDigital Remote bauen
 
 on:
   workflow_dispatch:
+    inputs:
+      plattform:
+        description: "Was soll gebaut werden?"
+        type: choice
+        default: alle
+        options: [alle, windows, android]
   push:
     tags: ["v*"]
 
@@ -9,16 +15,19 @@ permissions:
   contents: write
 
 jobs:
-  windows:
+  build:
     uses: ./.github/workflows/flutter-build.yml
     secrets: inherit
     with:
       upload-artifact: true
       upload-tag: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
+      build-windows: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform != 'android' }}
+      build-android: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform != 'windows' }}
 
   feste-dateinamen:
     name: Feste Download-Namen
-    needs: windows
+    needs: build
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform != 'android' }}
     runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ github.token }}
