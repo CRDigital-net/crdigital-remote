@@ -7,7 +7,7 @@ on:
         description: "Was soll gebaut werden?"
         type: choice
         default: alle
-        options: [alle, windows, android]
+        options: [alle, windows, android, linux]
   push:
     tags: ["v*"]
 
@@ -21,13 +21,14 @@ jobs:
     with:
       upload-artifact: true
       upload-tag: ${{ github.ref_type == 'tag' && github.ref_name || 'latest' }}
-      build-windows: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform != 'android' }}
-      build-android: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform != 'windows' }}
+      build-windows: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform == 'alle' || inputs.plattform == 'windows' }}
+      build-android: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform == 'alle' || inputs.plattform == 'android' }}
+      build-linux: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform == 'alle' || inputs.plattform == 'linux' }}
 
   feste-dateinamen:
     name: Feste Download-Namen
     needs: build
-    if: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform != 'android' }}
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.plattform == 'alle' || inputs.plattform == 'windows' }}
     runs-on: ubuntu-22.04
     env:
       GH_TOKEN: ${{ github.token }}

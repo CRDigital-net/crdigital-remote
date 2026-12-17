@@ -104,6 +104,21 @@ Die vier Werte als Secrets im GitHub-Repository anlegen. `crdigital-remote.p12` 
 
 Der Sperrbildschirm lässt sich aus der Ferne nicht bedienen, und die Freigabe muss der Kunde jedes Mal selbst starten.
 
+## Linux-Paket
+
+`CRDigitalRemote.deb` (amd64) für Debian, Ubuntu und darauf aufbauende Systeme mit grafischer Oberfläche. Das Paket heißt `crdigitalremote` und richtet den gleichnamigen systemd-Dienst ein.
+
+```bash
+sudo apt install ./CRDigitalRemote.deb
+crdigitalremote --get-id                      # ID anzeigen
+sudo crdigitalremote --password 'LANGES-PASSWORT'   # festes Passwort für dauerhaften Zugang
+systemctl status crdigitalremote
+```
+
+Bauen: *Actions → „CRDigital Remote bauen“ → Plattform `linux`*. Das Originalpaket `rustdesk` darf nicht gleichzeitig installiert sein.
+
+Server ohne grafische Oberfläche haben keinen Bildschirm zum Übertragen. Dort bleibt SSH das richtige Werkzeug.
+
 ## 3. Neue Version
 
 Bei Änderungen am Code oder für eine nummerierte Version:
